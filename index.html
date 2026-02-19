@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DN SOLUÇÕES | Vitrine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #030303; 
+            color: #fff; 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            overflow-x: hidden; 
+        }
+
+        #notification-popup {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(40px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.9);
+        }
+
+        .glass-balloon {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            animation: float 5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .search-container {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .product-card {
+            background: linear-gradient(to bottom, rgba(255,255,255,0.03), rgba(255,255,255,0));
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 40px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .empty-state {
+            border: 2px dashed rgba(255,255,255,0.05);
+            background: rgba(255,255,255,0.01);
+            border-radius: 50px;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-icon { cursor: pointer; transition: all 0.3s ease; }
+        .nav-icon:active { transform: scale(0.7); }
+        
+        .close-x {
+            position: absolute; top: 30px; right: 30px; color: #555; cursor: pointer;
+        }
+
+        /* Botão Glassmorphism */
+        .btn-buy {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border-radius: 22px;
+            font-weight: 800;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .btn-buy:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .btn-buy:active { 
+            transform: scale(0.96); 
+            background: #2563eb; 
+            border-color: #2563eb;
+        }
+    </style>
+</head>
+<body class="p-6">
+
+    <div id="notification-popup" class="fixed inset-0 z-[1000] m-auto w-[92%] max-w-md h-fit p-12 rounded-[50px] items-center text-center shadow-2xl relative border-t border-white/20">
+        <div class="close-x" onclick="document.getElementById('notification-popup').style.display='none'">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </div>
+        <div class="w-20 h-20 bg-blue-600/20 rounded-full flex items-center justify-center mb-6 mx-auto">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" class="animate-bounce"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        </div>
+        <span class="font-black text-lg leading-none tracking-tighter uppercase">DN SOLUÇÕES</span>
+        <span class="text-[8px] text-blue-600 font-bold tracking-[0.4em] uppercase mb-6 block">Premium Hub</span>
+        <button onclick="requestPermissionAndClose()" class="bg-blue-600 text-white w-full py-5 rounded-[25px] font-black text-[12px] uppercase mb-4">Ativar Agora</button>
+    </div>
+
+    <header class="flex justify-between items-center py-8 px-2">
+        <div class="flex items-center gap-3">
+            <img id="main-logo" src="https://via.placeholder.com/120x40/000000/FFFFFF?text=DN+LOGO" alt="Logo" class="h-10 w-10 rounded-xl object-contain">
+            <span class="font-black text-lg tracking-tighter uppercase">DN SOLUÇÕES</span>
+        </div>
+    </header>
+
+    <main class="mb-40">
+        <div class="search-container">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="input-search" placeholder="O que você procura hoje?" class="bg-transparent border-none outline-none text-sm w-full font-medium text-gray-300">
+        </div>
+
+        <div id="container-balao" class="hidden">
+            <div class="glass-balloon">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="w-2 h-2 bg-blue-600 rounded-full animate-pulse"></span>
+                    <span class="text-[10px] font-black text-blue-500 uppercase tracking-widest">Comunicado DN</span>
+                </div>
+                <p id="texto-balao" class="text-sm font-semibold text-gray-200 leading-relaxed italic"></p>
+            </div>
+        </div>
+
+        <div id="vitrine-produtos" class="space-y-6">
+            <div id="empty-state" class="empty-state text-center px-10">
+                <h3 class="text-zinc-600 text-[11px] font-black uppercase tracking-widest">Aguardando Produtos</h3>
+            </div>
+        </div>
+    </main>
+
+    <nav class="fixed bottom-10 left-1/2 -translate-x-1/2 w-[70%] bg-zinc-950/80 backdrop-blur-3xl border border-white/10 p-5 rounded-[40px] flex justify-around items-center shadow-2xl z-50">
+        <div class="nav-icon" onclick="window.location.href='index.html'">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+        </div>
+        <div class="h-6 w-[1px] bg-white/10"></div>
+        <div class="nav-icon" onclick="window.location.href='acesso.html'">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+    </nav>
+
+    <script>
+        // CREDENCIAIS SUPABASE
+        const SUPABASE_URL = 'https://fxhtfxmoubfvcjgcjizo.supabase.co';
+        const SUPABASE_KEY = 'EyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4aHRmeG1vdWJmdmNqZ2NqaXpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE0OTYyNTcsImV4cCI6MjA4NzA3MjI1N30.ZP9xFM1OeXovqqE1HUM3W_qv5LHFGwtwHB2hGrQJtK8';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let produtosCloud = [];
+
+        window.onload = function() {
+            if (!localStorage.getItem('hideDNPopup')) {
+                document.getElementById('notification-popup').style.display = 'flex';
+            }
+            const savedLogo = localStorage.getItem('appLogo');
+            if (savedLogo) document.getElementById('main-logo').src = savedLogo;
+            
+            const settings = JSON.parse(localStorage.getItem('appSettings') || '{}');
+            if (settings.balao) {
+                document.getElementById('container-balao').classList.remove('hidden');
+                document.getElementById('texto-balao').innerText = settings.balao;
+            }
+            
+            carregarProdutosDaNuvem();
+        };
+
+        async function carregarProdutosDaNuvem() {
+            const { data, error } = await _supabase
+                .from('produtos_kodyx')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error("Erro ao buscar dados:", error);
+                return;
+            }
+
+            produtosCloud = data;
+            renderizar(produtosCloud);
+        }
+
+        document.getElementById('input-search').addEventListener('input', (e) => {
+            const termo = e.target.value.toLowerCase();
+            const filtrados = produtosCloud.filter(p => 
+                p.nome.toLowerCase().includes(termo) || 
+                p.seccao.toLowerCase().includes(termo)
+            );
+            renderizar(filtrados);
+        });
+
+        function irParaWhatsapp(nomeProduto) {
+            const numero = "258849506452";
+            const mensagem = `Saudações, DN SOLUÇÕES quero o producto ${nomeProduto}. Por favor`;
+            window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`, '_blank');
+        }
+
+        function renderizar(lista) {
+            const container = document.getElementById('vitrine-produtos');
+            const empty = document.getElementById('empty-state');
+            container.innerHTML = "";
+            if (!lista || lista.length === 0) {
+                container.appendChild(empty);
+                empty.style.display = 'flex';
+                return;
+            }
+            empty.style.display = 'none';
+            lista.forEach(p => {
+                const card = document.createElement('div');
+                card.className = "product-card";
+                card.innerHTML = `
+                    <div class="relative w-full h-64 mb-6 rounded-[30px] overflow-hidden">
+                        <img src="${p.imagem_url}" class="w-full h-full object-cover">
+                        <div class="absolute top-4 left-4 bg-blue-600 text-white text-[8px] font-black px-4 py-2 rounded-full uppercase">${p.seccao}</div>
+                    </div>
+                    <div class="flex justify-between items-end mb-4">
+                        <div class="flex flex-col">
+                            <h3 class="font-black uppercase text-xl text-white">${p.nome}</h3>
+                            <p class="text-xs text-zinc-500">${p.descricao || ''}</p>
+                        </div>
+                        <span class="text-blue-500 font-black text-lg">${Number(p.preco).toLocaleString()} MT</span>
+                    </div>
+                    <button onclick="irParaWhatsapp('${p.nome}')" class="btn-buy w-full py-5 text-[11px] uppercase tracking-widest">Comprar no WhatsApp</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function requestPermissionAndClose() {
+            if (Notification.permission !== "granted") Notification.requestPermission();
+            localStorage.setItem('hideDNPopup', 'true');
+            document.getElementById('notification-popup').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
